@@ -1202,6 +1202,18 @@ app.delete('/api/medications/:medicationId', async (req, res) => {
             process.env.SUPABASE_SERVICE_ROLE_KEY
         );
 
+        // Find the medication first so its pending reminders can be cancelled
+        const { data: existing, error: findError } = await supabaseServiceRole
+            .from('medications')
+            .select('name, user_id')
+            .eq('id', medicationId)
+            .maybeSingle();
+
+        if (findError) {
+            console.error('❌ Medication delete error:', findError);
+            return res.status(400).json({ error: findError.message });
+        }
+
         // Soft delete - just mark as inactive
         const { data, error } = await supabaseServiceRole
             .from('medications')
@@ -1215,6 +1227,19 @@ app.delete('/api/medications/:medicationId', async (req, res) => {
         if (error) {
             console.error('❌ Medication delete error:', error);
             return res.status(400).json({ error: error.message });
+        }
+
+        // Cancel reminders that haven't been sent yet
+        if (existing) {
+            const { error: cancelError } = await supabaseServiceRole
+                .from('scheduled_notifications')
+                .delete()
+                .eq('senior_user_id', existing.user_id)
+                .eq('medication_name', existing.name)
+                .eq('status', 'pending');
+            if (cancelError) {
+                console.error('⚠️ Could not cancel pending reminders:', cancelError.message);
+            }
         }
 
         console.log('✅ Medication deleted (soft delete):', data[0]);
@@ -2503,11 +2528,12 @@ app.post('/api/create-scheduled-notifications', async (req, res) => {
     );
 
     // Replace older pending reminders for this medication so they don't double up
+    const namesToClear = [medication.name, medication.previousName].filter(Boolean);
     const { error: clearError } = await supabaseServiceRole
       .from('scheduled_notifications')
       .delete()
       .eq('senior_user_id', userId)
-      .eq('medication_name', medication.name)
+      .in('medication_name', namesToClear)
       .eq('status', 'pending');
     if (clearError) {
       console.error('⚠️ Could not clear old pending reminders:', clearError.message);
