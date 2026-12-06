@@ -1145,6 +1145,11 @@ app.put('/api/medications/:medicationId', async (req, res) => {
             return res.status(400).json({ error: error.message });
         }
 
+        if (!data || data.length === 0) {
+            console.error(`❌ Medication update: no medication with id ${medicationId}`);
+            return res.status(404).json({ success: false, error: 'Medication not found' });
+        }
+
         console.log('✅ Medication updated:', data[0]);
         res.json({ 
             success: true, 
@@ -1212,6 +1217,11 @@ app.delete('/api/medications/:medicationId', async (req, res) => {
         if (findError) {
             console.error('❌ Medication delete error:', findError);
             return res.status(400).json({ error: findError.message });
+        }
+
+        if (!existing) {
+            console.error(`❌ Medication delete: no medication with id ${medicationId}`);
+            return res.status(404).json({ success: false, error: 'Medication not found' });
         }
 
         // Soft delete - just mark as inactive
