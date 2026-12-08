@@ -1363,13 +1363,17 @@ app.get('/api/medications/taken/:userId', async (req, res) => {
 // Get medication adherence for a senior
 app.get('/api/medications/adherence/:userId', async (req, res) => {
     try {
+        const supabaseServiceRole = createClient(
+            process.env.SUPABASE_URL,
+            process.env.SUPABASE_SERVICE_ROLE_KEY
+        );
         const { userId } = req.params;
         const { days = 7 } = req.query; // Default to last 7 days
 
         const startDate = new Date();
         startDate.setDate(startDate.getDate() - parseInt(days));
 
-        const { data, error } = await supabase
+        const { data, error } = await supabaseServiceRole
             .from('medication_logs')
             .select('*')
             .eq('user_id', userId)
@@ -1600,9 +1604,13 @@ app.put('/api/notifications/:notificationId/read', async (req, res) => {
 // Get feature status
 app.get('/api/features/:featureId', async (req, res) => {
     try {
+        const supabaseServiceRole = createClient(
+            process.env.SUPABASE_URL,
+            process.env.SUPABASE_SERVICE_ROLE_KEY
+        );
         const { featureId } = req.params;
 
-        const { data, error } = await supabase
+        const { data, error } = await supabaseServiceRole
             .from('features')
             .select('*')
             .eq('id', featureId)
@@ -2666,6 +2674,10 @@ app.post('/api/sms/inbound-fallback', async (req, res) => {
 // Delivery Status Callback
 app.post('/api/sms/status', async (req, res) => {
   try {
+        const supabaseServiceRole = createClient(
+            process.env.SUPABASE_URL,
+            process.env.SUPABASE_SERVICE_ROLE_KEY
+        );
     const messageStatus = req.body.MessageStatus || 'unknown';
     const messageSid = req.body.MessageSid || '';
     const toNumber = req.body.To || '';
@@ -2677,7 +2689,7 @@ app.post('/api/sms/status', async (req, res) => {
       const { createClient } = require('@supabase/supabase-js');
       const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
       
-      await supabase
+      await supabaseServiceRole
         .from('notification_logs')
         .insert([{
           type: 'sms',
@@ -2762,6 +2774,10 @@ app.post('/api/send-sms-twilio', async (req, res) => {
 
 app.post('/api/update-sms-preferences', async (req, res) => {
   try {
+        const supabaseServiceRole = createClient(
+            process.env.SUPABASE_URL,
+            process.env.SUPABASE_SERVICE_ROLE_KEY
+        );
     const { userId, phone, carrier, smsEnabled } = req.body;
 
     if (!userId) {
@@ -2791,7 +2807,7 @@ app.post('/api/update-sms-preferences', async (req, res) => {
     }
 
     // Update user in Supabase
-    const { data, error } = await supabase
+    const { data, error } = await supabaseServiceRole
       .from('users')
       .update(updateData)
       .eq('id', userId)
