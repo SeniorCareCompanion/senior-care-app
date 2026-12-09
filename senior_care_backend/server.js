@@ -2393,6 +2393,126 @@ app.post('/api/check-and-send-scheduled-notifications', async (req, res) => {
 });
 
 // Create scheduled notifications for a medication
+// ===== APPOINTMENTS (synced across devices) =====
+function appointmentFromRow(row) {
+  const numericId = Number(row.client_id);
+  return {
+    id: Number.isNaN(numericId) ? row.client_id : numericId,
+    doctor: row.doctor || '',
+    date: row.appt_date,
+    time: row.appt_time,
+    location: row.location || '',
+    completed: row.completed === true,
+    reminderEnabled: row.reminder_enabled !== false,
+    reminderMinutes: row.reminder_minutes || 60
+  };
+}
+
+function appointmentToRow(userId, appointment) {
+  return {
+    user_id: userId,
+    client_id: String(appointment.id),
+    doctor: appointment.doctor || '',
+    appt_date: appointment.date || null,
+    appt_time: appointment.time || null,
+    location: appointment.location || null,
+    completed: appointment.completed === true,
+    reminder_enabled: appointment.reminderEnabled !== false,
+    reminder_minutes: parseInt(appointment.reminderMinutes) || 60,
+    active: true,
+    updated_at: new Date().toISOString()
+  };
+}
+
+// Get active appointments for a user
+app.get('/api/appointments/:userId', async (req, res) => {
+  try {
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { data, error } = await db
+      .from('appointments')
+      .select('*')
+      .eq('user_id', req.params.userId)
+      .eq('active', true);
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    res.json({ success: true, data: (data || []).map(appointmentFromRow) });
+  } catch (error) {
+    console.error('❌ Get appointments error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Save one appointment (add, edit, or mark complete). Updates it if it already exists.
+app.post('/api/appointments', async (req, res) => {
+  try {
+    const { userId, appointment } = req.body;
+    if (!userId || !appointment || appointment.id === undefined || appointment.id === null) {
+      return res.status(400).json({ success: false, error: 'userId and appointment.id are required' });
+    }
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { data, error } = await db
+      .from('appointments')
+      .upsert(appointmentToRow(userId, appointment), { onConflict: 'user_id,client_id' })
+      .select();
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    res.json({ success: true, data: data && data[0] ? appointmentFromRow(data[0]) : null });
+  } catch (error) {
+    console.error('❌ Save appointment error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Upload appointments from a device. Only adds ones the server has never seen,
+// so an appointment deleted on another device does not come back.
+app.post('/api/appointments/upload', async (req, res) => {
+  try {
+    const { userId, appointments } = req.body;
+    if (!userId || !Array.isArray(appointments)) {
+      return res.status(400).json({ success: false, error: 'userId and appointments are required' });
+    }
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+    // Find which of these the server already has (active or deleted)
+    const ids = appointments.filter(a => a && a.id !== undefined && a.id !== null).map(a => String(a.id));
+    const { data: existing, error: existingError } = await db
+      .from('appointments')
+      .select('client_id')
+      .eq('user_id', userId)
+      .in('client_id', ids.length ? ids : ['']);
+    if (existingError) return res.status(400).json({ success: false, error: existingError.message });
+
+    const known = new Set((existing || []).map(r => r.client_id));
+    const newRows = appointments
+      .filter(a => a && a.id !== undefined && a.id !== null && !known.has(String(a.id)))
+      .map(a => appointmentToRow(userId, a));
+
+    if (newRows.length > 0) {
+      const { error } = await db.from('appointments').insert(newRows);
+      if (error) return res.status(400).json({ success: false, error: error.message });
+    }
+    res.json({ success: true, added: newRows.length, skipped: ids.length - newRows.length });
+  } catch (error) {
+    console.error('❌ Upload appointments error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Delete one appointment (soft delete, so it stays out of every device)
+app.delete('/api/appointments/:userId/:clientId', async (req, res) => {
+  try {
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { error } = await db
+      .from('appointments')
+      .update({ active: false, updated_at: new Date().toISOString() })
+      .eq('user_id', req.params.userId)
+      .eq('client_id', String(req.params.clientId));
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('❌ Delete appointment error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 app.post('/api/create-scheduled-notifications', async (req, res) => {
   try {
     const { userId, medication, timezone } = req.body;
