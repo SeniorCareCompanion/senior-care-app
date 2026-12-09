@@ -1429,6 +1429,11 @@ async function sendMedicationNotification(seniorUserId, medicationName, action) 
             return;
         }
 
+        if (!connections || connections.length === 0) {
+            console.log(`ℹ️ No approved family members for ${medicationName} - nobody was notified`);
+            return;
+        }
+
         // Get senior's name
         const { data: senior } = await supabaseServiceRole
             .from('users')
@@ -1441,8 +1446,11 @@ async function sendMedicationNotification(seniorUserId, medicationName, action) 
             ? `${seniorName} just took their ${medicationName}`
             : `${seniorName} missed their ${medicationName}`;
 
+        let recipientCount = 0;
+        let emailCount = 0;
+
         // Log notification and send email for each family member
-        for (const connection of connections || []) {
+        for (const connection of connections) {
             // Get family member's email and timezone
             const { data: familyMember } = await supabaseServiceRole
                 .from('users')
@@ -1451,7 +1459,7 @@ async function sendMedicationNotification(seniorUserId, medicationName, action) 
                 .single();
 
             // Log notification to database
-            await supabaseServiceRole
+            const { error: logError } = await supabaseServiceRole
                 .from('notification_logs')
                 .insert({
                     senior_user_id: seniorUserId,
@@ -1460,6 +1468,11 @@ async function sendMedicationNotification(seniorUserId, medicationName, action) 
                     medication_id: medicationName,
                     message: message
                 });
+            if (logError) {
+                console.error(`❌ Could not log notification for ${connection.family_member_user_id}:`, logError.message);
+            } else {
+                recipientCount++;
+            }
 
             // Send email notification if service available
             if (resendClient && familyMember?.email) {
@@ -1504,6 +1517,7 @@ async function sendMedicationNotification(seniorUserId, medicationName, action) 
                         reply_to: 'support@familycare360.app'
                     });
 
+                    emailCount++;
                     console.log(`📧 Email sent to ${familyMember.email} for ${medicationName}`);
                 } catch (emailError) {
                     console.error(`⚠️ Failed to send email to ${familyMember?.email}:`, emailError.message);
@@ -1511,7 +1525,7 @@ async function sendMedicationNotification(seniorUserId, medicationName, action) 
             }
         }
 
-        console.log(`✅ Notifications sent for: ${medicationName}`);
+        console.log(`✅ Family notified for ${medicationName}: ${recipientCount} of ${connections.length} recipient(s), ${emailCount} email(s) sent`);
     } catch (error) {
         console.error('Error sending notifications:', error);
     }
