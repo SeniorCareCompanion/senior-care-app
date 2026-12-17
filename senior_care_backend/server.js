@@ -2513,6 +2513,125 @@ app.delete('/api/appointments/:userId/:clientId', async (req, res) => {
   }
 });
 
+// ===== BILLS (synced across devices) =====
+function billFromRow(row) {
+  const numericId = Number(row.client_id);
+  return {
+    id: Number.isNaN(numericId) ? row.client_id : numericId,
+    name: row.name || '',
+    amount: row.amount === null || row.amount === undefined ? null : Number(row.amount),
+    dueDate: row.due_date,
+    recurrence: row.recurrence || 'one-time',
+    paid: row.paid === true,
+    reminderEnabled: row.reminder_enabled !== false,
+    reminderDays: row.reminder_days || 3
+  };
+}
+
+function billToRow(userId, bill) {
+  return {
+    user_id: userId,
+    client_id: String(bill.id),
+    name: bill.name || '',
+    amount: bill.amount === null || bill.amount === undefined ? null : Number(bill.amount),
+    due_date: bill.dueDate || null,
+    recurrence: bill.recurrence || 'one-time',
+    paid: bill.paid === true,
+    reminder_enabled: bill.reminderEnabled !== false,
+    reminder_days: parseInt(bill.reminderDays) || 3,
+    active: true,
+    updated_at: new Date().toISOString()
+  };
+}
+
+// Get active bills for a user
+app.get('/api/bills/:userId', async (req, res) => {
+  try {
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { data, error } = await db
+      .from('bills')
+      .select('*')
+      .eq('user_id', req.params.userId)
+      .eq('active', true);
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    res.json({ success: true, data: (data || []).map(billFromRow) });
+  } catch (error) {
+    console.error('❌ Get bills error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Save one bill (add, edit, mark paid, or next recurring bill). Updates it if it already exists.
+app.post('/api/bills', async (req, res) => {
+  try {
+    const { userId, bill } = req.body;
+    if (!userId || !bill || bill.id === undefined || bill.id === null) {
+      return res.status(400).json({ success: false, error: 'userId and bill.id are required' });
+    }
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { data, error } = await db
+      .from('bills')
+      .upsert(billToRow(userId, bill), { onConflict: 'user_id,client_id' })
+      .select();
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    res.json({ success: true, data: data && data[0] ? billFromRow(data[0]) : null });
+  } catch (error) {
+    console.error('❌ Save bill error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Upload bills from a device. Only adds ones the server has never seen,
+// so a bill deleted on another device does not come back.
+app.post('/api/bills/upload', async (req, res) => {
+  try {
+    const { userId, bills } = req.body;
+    if (!userId || !Array.isArray(bills)) {
+      return res.status(400).json({ success: false, error: 'userId and bills are required' });
+    }
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+    const ids = bills.filter(b => b && b.id !== undefined && b.id !== null).map(b => String(b.id));
+    const { data: existing, error: existingError } = await db
+      .from('bills')
+      .select('client_id')
+      .eq('user_id', userId)
+      .in('client_id', ids.length ? ids : ['']);
+    if (existingError) return res.status(400).json({ success: false, error: existingError.message });
+
+    const known = new Set((existing || []).map(r => r.client_id));
+    const newRows = bills
+      .filter(b => b && b.id !== undefined && b.id !== null && !known.has(String(b.id)))
+      .map(b => billToRow(userId, b));
+
+    if (newRows.length > 0) {
+      const { error } = await db.from('bills').insert(newRows);
+      if (error) return res.status(400).json({ success: false, error: error.message });
+    }
+    res.json({ success: true, added: newRows.length, skipped: ids.length - newRows.length });
+  } catch (error) {
+    console.error('❌ Upload bills error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Delete one bill (soft delete, so it stays out of every device)
+app.delete('/api/bills/:userId/:clientId', async (req, res) => {
+  try {
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { error } = await db
+      .from('bills')
+      .update({ active: false, updated_at: new Date().toISOString() })
+      .eq('user_id', req.params.userId)
+      .eq('client_id', String(req.params.clientId));
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('❌ Delete bill error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 app.post('/api/create-scheduled-notifications', async (req, res) => {
   try {
     const { userId, medication, timezone } = req.body;
