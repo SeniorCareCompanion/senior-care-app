@@ -2632,6 +2632,144 @@ app.delete('/api/bills/:userId/:clientId', async (req, res) => {
   }
 });
 
+// ===== TASKS (synced across devices) =====
+function taskFromRow(row) {
+  const task = {
+    id: row.client_id,
+    name: row.name || '',
+    time: row.task_time || '',
+    completed: row.completed === true,
+    recurrence: row.recurrence || 'daily',
+    reminderEnabled: row.reminder_enabled === true,
+    reminderMinutes: row.reminder_minutes || 10
+  };
+  if (row.last_completed_date) task.lastCompletedDate = row.last_completed_date;
+  if (Array.isArray(row.specific_days)) task.specificDays = row.specific_days;
+  if (row.weekly_day !== null && row.weekly_day !== undefined) task.weeklyDay = row.weekly_day;
+  return task;
+}
+
+function taskToRow(userId, category, task) {
+  return {
+    user_id: userId,
+    client_id: String(task.id),
+    category: category,
+    name: task.name || '',
+    task_time: task.time || '',
+    completed: task.completed === true,
+    last_completed_date: task.lastCompletedDate || null,
+    recurrence: task.recurrence || 'daily',
+    reminder_enabled: task.reminderEnabled === true,
+    reminder_minutes: parseInt(task.reminderMinutes) || 10,
+    specific_days: Array.isArray(task.specificDays) ? task.specificDays : null,
+    weekly_day: Number.isInteger(task.weeklyDay) ? task.weeklyDay : null,
+    active: true,
+    updated_at: new Date().toISOString()
+  };
+}
+
+// Get active tasks for a user, grouped by category
+app.get('/api/tasks/:userId', async (req, res) => {
+  try {
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { data, error } = await db
+      .from('tasks')
+      .select('*')
+      .eq('user_id', req.params.userId)
+      .eq('active', true)
+      .order('created_at', { ascending: true });
+    if (error) return res.status(400).json({ success: false, error: error.message });
+
+    const grouped = { meals: [], hydration: [], hygiene: [], safety: [] };
+    (data || []).forEach(row => {
+      if (!grouped[row.category]) grouped[row.category] = [];
+      grouped[row.category].push(taskFromRow(row));
+    });
+    res.json({ success: true, data: grouped });
+  } catch (error) {
+    console.error('❌ Get tasks error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Save one task (add, edit, complete, or un-complete). Updates it if it already exists.
+app.post('/api/tasks', async (req, res) => {
+  try {
+    const { userId, category, task } = req.body;
+    if (!userId || !category || !task || task.id === undefined || task.id === null) {
+      return res.status(400).json({ success: false, error: 'userId, category and task.id are required' });
+    }
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { error } = await db
+      .from('tasks')
+      .upsert(taskToRow(userId, category, task), { onConflict: 'user_id,client_id' });
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('❌ Save task error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Upload tasks from a device. Only adds ones the server has never seen,
+// so a task deleted on another device does not come back.
+app.post('/api/tasks/upload', async (req, res) => {
+  try {
+    const { userId, tasks } = req.body;
+    if (!userId || !Array.isArray(tasks)) {
+      return res.status(400).json({ success: false, error: 'userId and tasks are required' });
+    }
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+    const items = tasks.filter(t => t && t.category && t.task && t.task.id !== undefined && t.task.id !== null);
+    const ids = items.map(t => String(t.task.id));
+    const { data: existing, error: existingError } = await db
+      .from('tasks')
+      .select('client_id')
+      .eq('user_id', userId)
+      .in('client_id', ids.length ? ids : ['']);
+    if (existingError) return res.status(400).json({ success: false, error: existingError.message });
+
+    const known = new Set((existing || []).map(r => r.client_id));
+    const seen = new Set();
+    const base = Date.now();
+    const newRows = [];
+    items.forEach((t, i) => {
+      const cid = String(t.task.id);
+      if (known.has(cid) || seen.has(cid)) return;
+      seen.add(cid);
+      // Keep the device's order: each row gets a slightly later created_at
+      newRows.push({ ...taskToRow(userId, t.category, t.task), created_at: new Date(base + i).toISOString() });
+    });
+
+    if (newRows.length > 0) {
+      const { error } = await db.from('tasks').insert(newRows);
+      if (error) return res.status(400).json({ success: false, error: error.message });
+    }
+    res.json({ success: true, added: newRows.length, skipped: items.length - newRows.length });
+  } catch (error) {
+    console.error('❌ Upload tasks error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Delete one task (soft delete, so it stays out of every device)
+app.delete('/api/tasks/:userId/:clientId', async (req, res) => {
+  try {
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { error } = await db
+      .from('tasks')
+      .update({ active: false, updated_at: new Date().toISOString() })
+      .eq('user_id', req.params.userId)
+      .eq('client_id', String(req.params.clientId));
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('❌ Delete task error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 app.post('/api/create-scheduled-notifications', async (req, res) => {
   try {
     const { userId, medication, timezone } = req.body;
