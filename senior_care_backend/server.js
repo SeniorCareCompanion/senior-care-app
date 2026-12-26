@@ -2891,6 +2891,125 @@ app.delete('/api/contacts/:userId/:clientId', async (req, res) => {
   }
 });
 
+// ===== ACTIVITIES (synced across devices) =====
+// Each activity is stored whole in the data column, since activities have many optional fields.
+function activityFromRow(row) {
+  const numericId = Number(row.client_id);
+  return {
+    ...(row.data || {}),
+    id: Number.isNaN(numericId) ? row.client_id : numericId
+  };
+}
+
+function activityToRow(userId, activity, createdAt) {
+  const { id, ...rest } = activity;
+  const row = {
+    user_id: userId,
+    client_id: String(id),
+    name: activity.name || '',
+    data: rest,
+    active: true,
+    updated_at: new Date().toISOString()
+  };
+  if (createdAt) row.created_at = createdAt;
+  return row;
+}
+
+// Get active activities for a user, in the order they were added
+app.get('/api/activities/:userId', async (req, res) => {
+  try {
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { data, error } = await db
+      .from('activities')
+      .select('*')
+      .eq('user_id', req.params.userId)
+      .eq('active', true)
+      .order('created_at', { ascending: true });
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    res.json({ success: true, data: (data || []).map(activityFromRow) });
+  } catch (error) {
+    console.error('❌ Get activities error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Save one activity (add, edit, attended, or done). Updates it if it already exists.
+app.post('/api/activities', async (req, res) => {
+  try {
+    const { userId, activity } = req.body;
+    if (!userId || !activity || activity.id === undefined || activity.id === null) {
+      return res.status(400).json({ success: false, error: 'userId and activity.id are required' });
+    }
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { error } = await db
+      .from('activities')
+      .upsert(activityToRow(userId, activity), { onConflict: 'user_id,client_id' });
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('❌ Save activity error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Upload activities from a device. Only adds ones the server has never seen,
+// so an activity deleted on another device does not come back.
+app.post('/api/activities/upload', async (req, res) => {
+  try {
+    const { userId, activities } = req.body;
+    if (!userId || !Array.isArray(activities)) {
+      return res.status(400).json({ success: false, error: 'userId and activities are required' });
+    }
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+    const items = activities.filter(a => a && a.id !== undefined && a.id !== null);
+    const ids = items.map(a => String(a.id));
+    const { data: existing, error: existingError } = await db
+      .from('activities')
+      .select('client_id')
+      .eq('user_id', userId)
+      .in('client_id', ids.length ? ids : ['']);
+    if (existingError) return res.status(400).json({ success: false, error: existingError.message });
+
+    const known = new Set((existing || []).map(r => r.client_id));
+    const seen = new Set();
+    const base = Date.now();
+    const newRows = [];
+    items.forEach((a, i) => {
+      const cid = String(a.id);
+      if (known.has(cid) || seen.has(cid)) return;
+      seen.add(cid);
+      newRows.push(activityToRow(userId, a, new Date(base + i).toISOString()));
+    });
+
+    if (newRows.length > 0) {
+      const { error } = await db.from('activities').insert(newRows);
+      if (error) return res.status(400).json({ success: false, error: error.message });
+    }
+    res.json({ success: true, added: newRows.length, skipped: items.length - newRows.length });
+  } catch (error) {
+    console.error('❌ Upload activities error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Delete one activity (soft delete, so it stays out of every device)
+app.delete('/api/activities/:userId/:clientId', async (req, res) => {
+  try {
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { error } = await db
+      .from('activities')
+      .update({ active: false, updated_at: new Date().toISOString() })
+      .eq('user_id', req.params.userId)
+      .eq('client_id', String(req.params.clientId));
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('❌ Delete activity error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 app.post('/api/create-scheduled-notifications', async (req, res) => {
   try {
     const { userId, medication, timezone } = req.body;
