@@ -2770,6 +2770,127 @@ app.delete('/api/tasks/:userId/:clientId', async (req, res) => {
   }
 });
 
+// ===== CONTACTS (synced across devices) =====
+function contactFromRow(row) {
+  const numericId = Number(row.client_id);
+  return {
+    id: Number.isNaN(numericId) ? row.client_id : numericId,
+    name: row.name || '',
+    relation: row.relation || '',
+    phone: row.phone || ''
+  };
+}
+
+function contactToRow(userId, contact, createdAt) {
+  const row = {
+    user_id: userId,
+    client_id: String(contact.id),
+    name: contact.name || '',
+    relation: contact.relation || '',
+    phone: contact.phone || '',
+    active: true,
+    updated_at: new Date().toISOString()
+  };
+  if (createdAt) row.created_at = createdAt;
+  return row;
+}
+
+// Get active contacts for a user, in the order they were added
+app.get('/api/contacts/:userId', async (req, res) => {
+  try {
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { data, error } = await db
+      .from('contacts')
+      .select('*')
+      .eq('user_id', req.params.userId)
+      .eq('active', true)
+      .order('created_at', { ascending: true });
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    res.json({ success: true, data: (data || []).map(contactFromRow) });
+  } catch (error) {
+    console.error('❌ Get contacts error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Save one contact (add). Updates it if it already exists.
+app.post('/api/contacts', async (req, res) => {
+  try {
+    const { userId, contact } = req.body;
+    if (!userId || !contact || contact.id === undefined || contact.id === null) {
+      return res.status(400).json({ success: false, error: 'userId and contact.id are required' });
+    }
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { data, error } = await db
+      .from('contacts')
+      .upsert(contactToRow(userId, contact), { onConflict: 'user_id,client_id' })
+      .select();
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    res.json({ success: true, data: data && data[0] ? contactFromRow(data[0]) : null });
+  } catch (error) {
+    console.error('❌ Save contact error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Upload contacts from a device. Only adds ones the server has never seen,
+// so a contact deleted on another device does not come back.
+app.post('/api/contacts/upload', async (req, res) => {
+  try {
+    const { userId, contacts } = req.body;
+    if (!userId || !Array.isArray(contacts)) {
+      return res.status(400).json({ success: false, error: 'userId and contacts are required' });
+    }
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+    const items = contacts.filter(c => c && c.id !== undefined && c.id !== null);
+    const ids = items.map(c => String(c.id));
+    const { data: existing, error: existingError } = await db
+      .from('contacts')
+      .select('client_id')
+      .eq('user_id', userId)
+      .in('client_id', ids.length ? ids : ['']);
+    if (existingError) return res.status(400).json({ success: false, error: existingError.message });
+
+    const known = new Set((existing || []).map(r => r.client_id));
+    const seen = new Set();
+    const base = Date.now();
+    const newRows = [];
+    items.forEach((c, i) => {
+      const cid = String(c.id);
+      if (known.has(cid) || seen.has(cid)) return;
+      seen.add(cid);
+      newRows.push(contactToRow(userId, c, new Date(base + i).toISOString()));
+    });
+
+    if (newRows.length > 0) {
+      const { error } = await db.from('contacts').insert(newRows);
+      if (error) return res.status(400).json({ success: false, error: error.message });
+    }
+    res.json({ success: true, added: newRows.length, skipped: items.length - newRows.length });
+  } catch (error) {
+    console.error('❌ Upload contacts error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Delete one contact (soft delete, so it stays out of every device)
+app.delete('/api/contacts/:userId/:clientId', async (req, res) => {
+  try {
+    const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const { error } = await db
+      .from('contacts')
+      .update({ active: false, updated_at: new Date().toISOString() })
+      .eq('user_id', req.params.userId)
+      .eq('client_id', String(req.params.clientId));
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('❌ Delete contact error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 app.post('/api/create-scheduled-notifications', async (req, res) => {
   try {
     const { userId, medication, timezone } = req.body;
