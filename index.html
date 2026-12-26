@@ -115,7 +115,7 @@
     ```
     ┌─────────────────────────────────────┐
     │ 🧪 BETA TESTING VERSION            │
-    │ Build: 2026-12-26-1846 UTC         │
+    │ Build: 2026-12-26-1919 UTC         │
     │ Found a bug? Email Bug Report      │
     └─────────────────────────────────────┘
     ```
@@ -214,7 +214,7 @@
     User requested email instead of phone number to avoid 
     unwanted texts if credentials leaked. Smart security decision!
     
-    📝 PREVIOUS VERSION (2026-12-26-1846 UTC):
+    📝 PREVIOUS VERSION (2026-12-26-1919 UTC):
     
     🐛 BUG FIXES FROM BETA TESTING:
     
@@ -323,7 +323,7 @@
     4. Click "▼ Common Tasks"
     5. EXPECTED: See Shower, Brush Teeth, etc. ✅
     
-    📝 PREVIOUS VERSION (2026-12-26-1846 UTC):
+    📝 PREVIOUS VERSION (2026-12-26-1919 UTC):
     
     🎉 NEW FEATURE: HELPFUL DROPDOWNS IN 3 SECTIONS!
     
@@ -479,7 +479,7 @@
     ✅ Implemented for Appointments, Activities, and Tasks
     ⏭️ Skipped Medications (too many specific drug names)
     
-    📝 PREVIOUS VERSION (2026-12-26-1846 UTC):
+    📝 PREVIOUS VERSION (2026-12-26-1919 UTC):
     
     🍎 iOS SAFARI FIX - BILLS DROPDOWN NOW WORKS ON iPHONE!
     
@@ -575,7 +575,7 @@
     - Inconsistent behavior across iOS versions
     - Custom dropdown = reliable cross-platform
     
-    📝 PREVIOUS VERSION (2026-12-26-1846 UTC):
+    📝 PREVIOUS VERSION (2026-12-26-1919 UTC):
     
     🎉 BETA TESTER FEEDBACK IMPLEMENTED!
     
@@ -697,7 +697,7 @@
     - Faster bill entry with suggestions
     - All fixes work without backend server!
     
-    📝 PREVIOUS VERSION (2026-12-26-1846 UTC):
+    📝 PREVIOUS VERSION (2026-12-26-1919 UTC):
     
     ✨ NEW FEATURE: EXPANDABLE TODAY'S REMINDERS
     
@@ -785,7 +785,7 @@
     ✅ One-click access
     ✅ Collapse back to keep home clean
     
-    📝 PREVIOUS VERSION (2026-12-26-1846 UTC):
+    📝 PREVIOUS VERSION (2026-12-26-1919 UTC):
     
     ✨ NEW FEATURE: EXPANDABLE TODAY'S REMINDERS
     
@@ -866,7 +866,7 @@
     ✅ One-click access
     ✅ Collapse back to keep home clean
     
-    📝 PREVIOUS VERSION (2026-12-26-1846 UTC):
+    📝 PREVIOUS VERSION (2026-12-26-1919 UTC):
     
     🐛 CRITICAL BUGS FIXED - iOS VOICE & NOTIFICATIONS
     
@@ -995,7 +995,7 @@
     ✅ Clear documentation of iOS limitations
     ✅ Users understand expected behavior
     
-    📝 PREVIOUS VERSION (2026-12-26-1846 UTC):
+    📝 PREVIOUS VERSION (2026-12-26-1919 UTC):
     
     🐛 BUG FIXED: ONE-TIME ACTIVITY DATE FIELD
     
@@ -1046,7 +1046,7 @@
     ✅ All other recurrence types still work correctly
     ✅ No regression - all functionality preserved
     
-    📝 PREVIOUS VERSION (2026-12-26-1846 UTC):
+    📝 PREVIOUS VERSION (2026-12-26-1919 UTC):
     
     🚨 CRITICAL FIX: AI SEARCH DISABLED (COMING SOON)
     
@@ -1099,7 +1099,7 @@
     - Can use Manual Entry immediately
     - No confusion or broken functionality
     
-    📝 PREVIOUS VERSION (2026-12-26-1846 UTC):
+    📝 PREVIOUS VERSION (2026-12-26-1919 UTC):
     
     📚 HELP DOCUMENTATION ADDED FOR AI SEARCH:
     
@@ -1142,7 +1142,7 @@
     - When AI might not work
     - How to fall back to manual entry
     
-    📝 PREVIOUS VERSION (2026-12-26-1846 UTC):
+    📝 PREVIOUS VERSION (2026-12-26-1919 UTC):
     
     🤖 MAJOR NEW FEATURE: AI ACTIVITY SEARCH - PHASE 1!
     
@@ -1214,7 +1214,7 @@
     Form auto-fills: All fields populated correctly!
     User reviews and saves: Done! ✅
     
-    📝 PREVIOUS VERSION (2026-12-26-1846 UTC):
+    📝 PREVIOUS VERSION (2026-12-26-1919 UTC):
     - First time warning auto-hides after setup
     - Exact iPhone installation steps
     - Account loss prevention
@@ -2148,6 +2148,30 @@
     </style>
 </head>
 <body>
+    <!-- Floating Help Button (hidden until login) -->
+    <div id="floatingHelpBtn" class="floating-help-btn hidden" onclick="showSection('help')" title="Get Help">
+        <div style="font-size: 24px;">❓</div>
+        <div style="font-size: 10px; margin-top: 2px;">HELP</div>
+    </div>
+
+    <!-- Floating Voice Button (hidden by default) -->
+    <div id="floatingVoiceBtn" class="floating-voice-btn hidden" onclick="startVoiceListening()" title="Voice Commands">
+        <div id="voiceBtnIcon" style="font-size: 24px;">🎤</div>
+        <div id="voiceBtnText" style="font-size: 10px; margin-top: 2px;">VOICE</div>
+    </div>
+
+    <!-- Voice Listening Overlay -->
+    <div id="voiceListeningOverlay" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; display: flex; align-items: center; justify-content: center; color: white;">
+        <div style="text-align: center; max-width: 90%; padding: 30px;">
+            <div id="voiceStatusIcon" style="font-size: 80px; margin-bottom: 20px;">🎤</div>
+            <div id="voiceStatusText" style="font-size: 24px; font-weight: 600; margin-bottom: 10px;">Listening...</div>
+            <div id="voiceTranscript" style="font-size: 18px; margin-bottom: 20px; min-height: 30px; color: #a0aec0;">Speak now...</div>
+            <button onclick="stopVoiceListening()" class="btn" style="background: white; color: #333; padding: 15px 30px; font-size: 18px;">
+                Cancel
+            </button>
+        </div>
+    </div>
+
     <div class="container">
         <!-- Emergency Confirmation Modal -->
         <div id="emergencyModal" class="emergency-modal hidden">
@@ -5167,10 +5191,10 @@
                                 Current Version
                             </p>
                             <p style="font-size: 20px; color: #38b2ac; margin: 0 0 5px 0; font-weight: 700; font-family: monospace;">
-                                2026-12-26-1846 UTC
+                                2026-12-26-1919 UTC
                             </p>
                             <p style="font-size: 13px; color: #718096; margin: 0;">
-                                December 26, 2026 at 06:46 PM
+                                December 26, 2026 at 07:19 PM
                             </p>
                         </div>
                         
@@ -5243,10 +5267,10 @@
                         <!-- Latest Version -->
                         <div style="background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%); padding: 20px; border-radius: 8px; margin-bottom: 15px; border-left: 6px solid #48bb78; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
                             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                                <h4 style="margin: 0; color: #667eea; font-size: 16px; font-weight: 700;">Version 2026-12-26-1846 UTC</h4>
+                                <h4 style="margin: 0; color: #667eea; font-size: 16px; font-weight: 700;">Version 2026-12-26-1919 UTC</h4>
                                 <span style="background: #48bb78; color: white; padding: 5px 12px; border-radius: 15px; font-size: 12px; font-weight: 700; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">✅ LATEST ✅</span>
                             </div>
-                            <p style="margin: 0 0 10px 0; font-size: 14px; color: #48bb78; font-weight: 600;">December 26, 2026 at 06:46 PM (CURRENT VERSION)</p>
+                            <p style="margin: 0 0 10px 0; font-size: 14px; color: #48bb78; font-weight: 600;">December 26, 2026 at 07:19 PM (CURRENT VERSION)</p>
                             <div style="line-height: 1.8;">
                                 <p style="margin: 10px 0 5px 0; font-weight: 600; font-size: 14px; color: #667eea;">🚨 EMERGENCY: Login Functionality Restored</p>
                                 <ul style="margin: 5px 0; padding-left: 20px; font-size: 14px;">
@@ -5261,8 +5285,8 @@
 
                         <!-- Previous Updates -->
                         <div style="background: #f7fafc; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #cbd5e0;">
-                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-26-1846 UTC</h4>
-                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 26, 2026 at 06:46 PM</p>
+                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-26-1919 UTC</h4>
+                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 26, 2026 at 07:19 PM</p>
                             <div style="line-height: 1.6; font-size: 13px;">
                                 <p style="margin: 5px 0; font-weight: 600;">🔧 About This App Regression + Release Notes Fix</p>
                                 <ul style="margin: 5px 0; padding-left: 20px;">
@@ -5273,8 +5297,8 @@
                             </div>
                         </div>
                         <div style="background: #f7fafc; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #cbd5e0;">
-                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-26-1846 UTC</h4>
-                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 26, 2026 at 06:46 PM</p>
+                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-26-1919 UTC</h4>
+                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 26, 2026 at 07:19 PM</p>
                             <div style="line-height: 1.6; font-size: 13px;">
                                 <p style="margin: 5px 0; font-weight: 600;">🔧 Bugfix: Initial About This App Content Bleeding</p>
                                 <ul style="margin: 5px 0; padding-left: 20px;">
@@ -5285,8 +5309,8 @@
                             </div>
                         </div>
                         <div style="background: #f7fafc; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #cbd5e0;">
-                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-26-1846 UTC</h4>
-                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 26, 2026 at 06:46 PM</p>
+                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-26-1919 UTC</h4>
+                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 26, 2026 at 07:19 PM</p>
                             <div style="line-height: 1.6; font-size: 13px;">
                                 <p style="margin: 5px 0; font-weight: 600;">✨ Feature: Senior-Friendly Logout Confirmation</p>
                                 <ul style="margin: 5px 0; padding-left: 20px;">
@@ -5298,8 +5322,8 @@
                         </div>
 
                         <div style="background: #f7fafc; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #cbd5e0;">
-                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-26-1846 UTC</h4>
-                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 26, 2026 at 06:46 PM</p>
+                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-26-1919 UTC</h4>
+                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 26, 2026 at 07:19 PM</p>
                             <div style="line-height: 1.6; font-size: 13px;">
                                 <p style="margin: 5px 0; font-weight: 600;">🐛 Bugfix: Enable Notifications Button + Enhanced Debugging</p>
                                 <ul style="margin: 5px 0; padding-left: 20px;">
@@ -5311,8 +5335,8 @@
                         </div>
 
                         <div style="background: #f7fafc; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #cbd5e0;">
-                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-26-1846 UTC</h4>
-                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 26, 2026 at 06:46 PM</p>
+                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-26-1919 UTC</h4>
+                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 26, 2026 at 07:19 PM</p>
                             <div style="line-height: 1.6; font-size: 13px;">
                                 <p style="margin: 5px 0; font-weight: 600;">🐛 Bugfix: Logout Content Bleeding + Orphaned Release Notes</p>
                                 <ul style="margin: 5px 0; padding-left: 20px;">
@@ -5477,8 +5501,8 @@
         // VERSION CHECK - Log current version on page load
         console.log('🏷️ ═══════════════════════════════════════════════');
         console.log('🏷️ SENIOR CARE COMPANION VERSION CHECK');
-        console.log('🏷️ CURRENT VERSION: 2026-12-26-1846 UTC');
-        console.log('🏷️ BUILD: December 26, 2026 at 06:46 PM');  
+        console.log('🏷️ CURRENT VERSION: 2026-12-26-1919 UTC');
+        console.log('🏷️ BUILD: December 26, 2026 at 07:19 PM');  
         console.log('🏷️ STATUS: Latest version loaded successfully - LOGIN RESTORED');
         console.log('🏷️ ═══════════════════════════════════════════════');
         
@@ -15956,29 +15980,6 @@ Return ONLY a JSON object with this exact structure (no markdown, no code blocks
                     Delete Everything
                 </button>
             </div>
-        </div>
-    </div>
-    <!-- Floating Help Button (hidden until login) -->
-    <div id="floatingHelpBtn" class="floating-help-btn hidden" onclick="showSection('help')" title="Get Help">
-        <div style="font-size: 24px;">❓</div>
-        <div style="font-size: 10px; margin-top: 2px;">HELP</div>
-    </div>
-
-    <!-- Floating Voice Button (hidden by default) -->
-    <div id="floatingVoiceBtn" class="floating-voice-btn hidden" onclick="startVoiceListening()" title="Voice Commands">
-        <div id="voiceBtnIcon" style="font-size: 24px;">🎤</div>
-        <div id="voiceBtnText" style="font-size: 10px; margin-top: 2px;">VOICE</div>
-    </div>
-
-    <!-- Voice Listening Overlay -->
-    <div id="voiceListeningOverlay" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; display: flex; align-items: center; justify-content: center; color: white;">
-        <div style="text-align: center; max-width: 90%; padding: 30px;">
-            <div id="voiceStatusIcon" style="font-size: 80px; margin-bottom: 20px;">🎤</div>
-            <div id="voiceStatusText" style="font-size: 24px; font-weight: 600; margin-bottom: 10px;">Listening...</div>
-            <div id="voiceTranscript" style="font-size: 18px; margin-bottom: 20px; min-height: 30px; color: #a0aec0;">Speak now...</div>
-            <button onclick="stopVoiceListening()" class="btn" style="background: white; color: #333; padding: 15px 30px; font-size: 18px;">
-                Cancel
-            </button>
         </div>
     </div>
 </body>
