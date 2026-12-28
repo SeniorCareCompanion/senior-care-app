@@ -33,7 +33,7 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 app.get('/api/health', (req, res) => {
     res.json({ 
         status: 'healthy', 
-        message: 'Senior Care Companion API is running!',
+        message: 'Family Care 360 API is running!',
         timestamp: new Date().toISOString()
     });
 });
@@ -502,15 +502,15 @@ app.post('/api/forgot-password', async (req, res) => {
         const resetLink = data.properties.action_link;
 
         const emailResult = await resendClient.emails.send({
-          from: 'Senior Care Companion <noreply@familycare360.app>',
+          from: 'Family Care 360 <noreply@familycare360.app>',
           to: email,
-          subject: '🔐 Reset Your Senior Care Companion Password',
+          subject: '🔐 Reset Your Family Care 360 Password',
           html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f9f9f9; border-radius: 8px;">
               <h2 style="color: #333; margin-bottom: 20px;">Reset Your Password</h2>
 
               <p style="color: #666; font-size: 16px; line-height: 1.6;">
-                We received a request to reset the password for your Senior Care Companion account.
+                We received a request to reset the password for your Family Care 360 account.
               </p>
 
               <div style="background: white; padding: 20px; border-radius: 6px; margin: 20px 0; border-left: 4px solid #2196F3;">
@@ -536,7 +536,7 @@ app.post('/api/forgot-password', async (req, res) => {
               </p>
 
               <p style="color: #999; font-size: 12px;">
-                Senior Care Companion Support<br>
+                Family Care 360 Support<br>
                 seniorcarecompanion360@gmail.com
               </p>
             </div>
@@ -1784,7 +1784,7 @@ app.post('/api/test-sms', async (req, res) => {
       });
     }
 
-    const testMessage = '✅ Test SMS from Senior Care Companion. Notifications are working!';
+    const testMessage = '✅ Test SMS from Family Care 360. Notifications are working!';
 
     const result = await sns.publish({
       Message: testMessage,
@@ -1851,7 +1851,7 @@ app.post('/api/send-email', async (req, res) => {
 
     // Send via Resend
     const result = await resendClient.emails.send({
-      from: 'Senior Care Companion <onboarding@resend.dev>',
+      from: 'Family Care 360 <onboarding@resend.dev>',
       to: email,
       subject: subject,
       html: html || `<p>${message}</p>`,
@@ -1900,15 +1900,15 @@ app.post('/api/test-email', async (req, res) => {
     }
 
     const result = await resendClient.emails.send({
-      from: 'Senior Care Companion <onboarding@resend.dev>',
+      from: 'Family Care 360 <onboarding@resend.dev>',
       to: email,
-      subject: '✅ Senior Care Companion - Email Test',
+      subject: '✅ Family Care 360 - Email Test',
       html: `
         <h2>Email Notifications Working!</h2>
-        <p>This is a test email from Senior Care Companion.</p>
+        <p>This is a test email from Family Care 360.</p>
         <p>When family members are invited, they'll receive emails like this when medications are logged.</p>
         <hr>
-        <p style="color: #666; font-size: 12px;">Senior Care Companion</p>
+        <p style="color: #666; font-size: 12px;">Family Care 360</p>
       `,
       reply_to: 'support@seniorcare.com'
     });
@@ -2210,7 +2210,7 @@ app.post('/api/check-and-send-scheduled-notifications', async (req, res) => {
                 ` : ''}
                 
                 <p style="color: #999; font-size: 12px;">
-                  This is an automated reminder from Senior Care Companion
+                  This is an automated reminder from Family Care 360
                 </p>
               </div>
             `,
@@ -2253,12 +2253,12 @@ app.post('/api/check-and-send-scheduled-notifications', async (req, res) => {
                 });
                 
                 // SMS message (keep it short - 160 char limit)
-                const smsMessage = `Senior Care: Reminder - Take your ${medication_name} at ${medTime}. Reply HELP or STOP.`;
+                const smsMessage = `Family Care 360: Reminder - Take your ${medication_name} at ${medTime}. Reply HELP or STOP.`;
                 
                 const smsResult = await resendClient.emails.send({
                   from: 'noreply@familycare360.app',
                   to: smsGatewayEmail,
-                  subject: 'Senior Care Medication Reminder',
+                  subject: 'Family Care 360 Medication Reminder',
                   text: smsMessage,
                   html: `<p>${smsMessage}</p>`
                 });
@@ -2326,7 +2326,7 @@ app.post('/api/check-and-send-scheduled-notifications', async (req, res) => {
                     </p>
                     <hr style="border: none; border-top: 1px solid #ddd; margin: 20px 0;">
                     <p style="color: #999; font-size: 12px;">
-                      This is an automated notification from Senior Care Companion
+                      This is an automated notification from Family Care 360
                     </p>
                   </div>
                 `,
@@ -3257,14 +3257,14 @@ app.post('/api/sms/inbound', async (req, res) => {
     let responseText = '';
     
     if (incomingMessage === 'STOP') {
-      responseText = 'You have been unsubscribed from Senior Care Companion SMS messages.';
+      responseText = 'You have been unsubscribed from Family Care 360 SMS messages.';
       // TODO: Mark user as opted out in database
       console.log(`✅ STOP received from ${fromNumber}`);
     } else if (incomingMessage === 'HELP') {
-      responseText = 'For assistance with Senior Care Companion, visit https://seniorcarecompanion.github.io/senior-care-app/ or email seniorcarecompanion360@gmail.com. Reply STOP to opt-out.';
+      responseText = 'For assistance with Family Care 360, visit https://seniorcarecompanion.github.io/senior-care-app/ or email seniorcarecompanion360@gmail.com. Reply STOP to opt-out.';
       console.log(`✅ HELP received from ${fromNumber}`);
     } else if (incomingMessage === 'START' || incomingMessage === 'YES') {
-      responseText = 'You have been resubscribed to Senior Care Companion SMS messages.';
+      responseText = 'You have been resubscribed to Family Care 360 SMS messages.';
       // TODO: Mark user as opted back in
       console.log(`✅ START/YES received from ${fromNumber}`);
     } else {
