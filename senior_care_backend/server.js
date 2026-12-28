@@ -537,11 +537,11 @@ app.post('/api/forgot-password', async (req, res) => {
 
               <p style="color: #999; font-size: 12px;">
                 Family Care 360 Support<br>
-                seniorcarecompanion360@gmail.com
+                familycare360.helpingfamily@gmail.com
               </p>
             </div>
           `,
-          reply_to: 'seniorcarecompanion360@gmail.com'
+          reply_to: 'familycare360.helpingfamily@gmail.com'
         });
 
         if (emailResult.error) {
@@ -2214,7 +2214,7 @@ app.post('/api/check-and-send-scheduled-notifications', async (req, res) => {
                 </p>
               </div>
             `,
-            reply_to: 'seniorcarecompanion360@gmail.com'
+            reply_to: 'familycare360.helpingfamily@gmail.com'
           });
 
           if (seniorEmailResult.error) {
@@ -2330,7 +2330,7 @@ app.post('/api/check-and-send-scheduled-notifications', async (req, res) => {
                     </p>
                   </div>
                 `,
-                reply_to: 'seniorcarecompanion360@gmail.com'
+                reply_to: 'familycare360.helpingfamily@gmail.com'
               });
 
               if (emailResult.error) {
@@ -3261,7 +3261,7 @@ app.post('/api/sms/inbound', async (req, res) => {
       // TODO: Mark user as opted out in database
       console.log(`✅ STOP received from ${fromNumber}`);
     } else if (incomingMessage === 'HELP') {
-      responseText = 'For assistance with Family Care 360, visit https://seniorcarecompanion.github.io/senior-care-app/ or email seniorcarecompanion360@gmail.com. Reply STOP to opt-out.';
+      responseText = 'For assistance with Family Care 360, visit https://seniorcarecompanion.github.io/senior-care-app/ or email familycare360.helpingfamily@gmail.com. Reply STOP to opt-out.';
       console.log(`✅ HELP received from ${fromNumber}`);
     } else if (incomingMessage === 'START' || incomingMessage === 'YES') {
       responseText = 'You have been resubscribed to Family Care 360 SMS messages.';
