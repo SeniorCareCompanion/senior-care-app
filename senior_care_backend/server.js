@@ -480,7 +480,7 @@ app.post('/api/forgot-password', async (req, res) => {
       type: 'recovery',
       email: email,
       options: {
-        redirectTo: `${process.env.FRONTEND_URL || 'https://seniorcarecompanion.github.io/senior-care-app/'}`
+        redirectTo: `${process.env.FRONTEND_URL || 'https://app.familycare360.app/'}`
       }
     });
 
@@ -3261,7 +3261,7 @@ app.post('/api/sms/inbound', async (req, res) => {
       // TODO: Mark user as opted out in database
       console.log(`✅ STOP received from ${fromNumber}`);
     } else if (incomingMessage === 'HELP') {
-      responseText = 'For assistance with Family Care 360, visit https://seniorcarecompanion.github.io/senior-care-app/ or email familycare360.helpingfamily@gmail.com. Reply STOP to opt-out.';
+      responseText = 'For assistance with Family Care 360, visit https://app.familycare360.app/ or email familycare360.helpingfamily@gmail.com. Reply STOP to opt-out.';
       console.log(`✅ HELP received from ${fromNumber}`);
     } else if (incomingMessage === 'START' || incomingMessage === 'YES') {
       responseText = 'You have been resubscribed to Family Care 360 SMS messages.';
