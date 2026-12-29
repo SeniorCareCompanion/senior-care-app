@@ -2199,15 +2199,6 @@ app.post('/api/check-and-send-scheduled-notifications', async (req, res) => {
                 </div>
                 <hr style="border: none; border-top: 1px solid #ddd; margin: 20px 0;">
                 
-                ${senior.sms_carrier === 'email-only' ? `
-                <div style="background: #f0f7ff; padding: 12px; border-radius: 6px; border-left: 3px solid #2196F3; margin: 15px 0;">
-                  <p style="margin: 0; font-size: 12px; color: #1565c0; line-height: 1.6;">
-                    💡 <strong>Tip:</strong> Want to receive medication reminders as text messages instead of email? 
-                    Open the app, go to <strong>Settings > SMS</strong>, and select your mobile carrier. 
-                    You'll get both SMS and email reminders!
-                  </p>
-                </div>
-                ` : ''}
                 
                 <p style="color: #999; font-size: 12px;">
                   This is an automated reminder from Family Care 360
