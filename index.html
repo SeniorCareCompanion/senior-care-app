@@ -115,7 +115,7 @@
     ```
     ┌─────────────────────────────────────┐
     │ 🧪 BETA TESTING VERSION            │
-    │ Build: 2026-12-29-0146 UTC         │
+    │ Build: 2026-12-29-0201 UTC         │
     │ Found a bug? Email Bug Report      │
     └─────────────────────────────────────┘
     ```
@@ -214,7 +214,7 @@
     User requested email instead of phone number to avoid 
     unwanted texts if credentials leaked. Smart security decision!
     
-    📝 PREVIOUS VERSION (2026-12-29-0146 UTC):
+    📝 PREVIOUS VERSION (2026-12-29-0201 UTC):
     
     🐛 BUG FIXES FROM BETA TESTING:
     
@@ -323,7 +323,7 @@
     4. Click "▼ Common Tasks"
     5. EXPECTED: See Shower, Brush Teeth, etc. ✅
     
-    📝 PREVIOUS VERSION (2026-12-29-0146 UTC):
+    📝 PREVIOUS VERSION (2026-12-29-0201 UTC):
     
     🎉 NEW FEATURE: HELPFUL DROPDOWNS IN 3 SECTIONS!
     
@@ -479,7 +479,7 @@
     ✅ Implemented for Appointments, Activities, and Tasks
     ⏭️ Skipped Medications (too many specific drug names)
     
-    📝 PREVIOUS VERSION (2026-12-29-0146 UTC):
+    📝 PREVIOUS VERSION (2026-12-29-0201 UTC):
     
     🍎 iOS SAFARI FIX - BILLS DROPDOWN NOW WORKS ON iPHONE!
     
@@ -575,7 +575,7 @@
     - Inconsistent behavior across iOS versions
     - Custom dropdown = reliable cross-platform
     
-    📝 PREVIOUS VERSION (2026-12-29-0146 UTC):
+    📝 PREVIOUS VERSION (2026-12-29-0201 UTC):
     
     🎉 BETA TESTER FEEDBACK IMPLEMENTED!
     
@@ -697,7 +697,7 @@
     - Faster bill entry with suggestions
     - All fixes work without backend server!
     
-    📝 PREVIOUS VERSION (2026-12-29-0146 UTC):
+    📝 PREVIOUS VERSION (2026-12-29-0201 UTC):
     
     ✨ NEW FEATURE: EXPANDABLE TODAY'S REMINDERS
     
@@ -785,7 +785,7 @@
     ✅ One-click access
     ✅ Collapse back to keep home clean
     
-    📝 PREVIOUS VERSION (2026-12-29-0146 UTC):
+    📝 PREVIOUS VERSION (2026-12-29-0201 UTC):
     
     ✨ NEW FEATURE: EXPANDABLE TODAY'S REMINDERS
     
@@ -866,7 +866,7 @@
     ✅ One-click access
     ✅ Collapse back to keep home clean
     
-    📝 PREVIOUS VERSION (2026-12-29-0146 UTC):
+    📝 PREVIOUS VERSION (2026-12-29-0201 UTC):
     
     🐛 CRITICAL BUGS FIXED - iOS VOICE & NOTIFICATIONS
     
@@ -995,7 +995,7 @@
     ✅ Clear documentation of iOS limitations
     ✅ Users understand expected behavior
     
-    📝 PREVIOUS VERSION (2026-12-29-0146 UTC):
+    📝 PREVIOUS VERSION (2026-12-29-0201 UTC):
     
     🐛 BUG FIXED: ONE-TIME ACTIVITY DATE FIELD
     
@@ -1046,7 +1046,7 @@
     ✅ All other recurrence types still work correctly
     ✅ No regression - all functionality preserved
     
-    📝 PREVIOUS VERSION (2026-12-29-0146 UTC):
+    📝 PREVIOUS VERSION (2026-12-29-0201 UTC):
     
     🚨 CRITICAL FIX: AI SEARCH DISABLED (COMING SOON)
     
@@ -1099,7 +1099,7 @@
     - Can use Manual Entry immediately
     - No confusion or broken functionality
     
-    📝 PREVIOUS VERSION (2026-12-29-0146 UTC):
+    📝 PREVIOUS VERSION (2026-12-29-0201 UTC):
     
     📚 HELP DOCUMENTATION ADDED FOR AI SEARCH:
     
@@ -1142,7 +1142,7 @@
     - When AI might not work
     - How to fall back to manual entry
     
-    📝 PREVIOUS VERSION (2026-12-29-0146 UTC):
+    📝 PREVIOUS VERSION (2026-12-29-0201 UTC):
     
     🤖 MAJOR NEW FEATURE: AI ACTIVITY SEARCH - PHASE 1!
     
@@ -1214,7 +1214,7 @@
     Form auto-fills: All fields populated correctly!
     User reviews and saves: Done! ✅
     
-    📝 PREVIOUS VERSION (2026-12-29-0146 UTC):
+    📝 PREVIOUS VERSION (2026-12-29-0201 UTC):
     - First time warning auto-hides after setup
     - Exact iPhone installation steps
     - Account loss prevention
@@ -2204,6 +2204,17 @@
         html.dark .checkbox-item label, html.dark .checkbox-item span, html.dark .checkbox-item div { color: #f1f5f9 !important; }
         html.dark .checkbox-item.completed { background: #14532d !important; opacity: 0.9; }
         html.dark .checkbox-item:active { background: #334155 !important; }
+        /* Contacts: dark cards */
+        html.dark .contact-card { background: #1e2433 !important; border-color: #374151 !important; color: #f1f5f9 !important; }
+        /* Activities: reminder box (light blue) becomes dark */
+        html.dark [style*="background: #e8f4f8"] { background: #1e2433 !important; border-color: #4299e1 !important; color: #f1f5f9 !important; }
+        /* Home: yellow Today's Reminders card needs dark title text */
+        html.dark .reminder-card h2, html.dark .reminder-card h3, html.dark .reminder-card h4 { color: #111827 !important; }
+        /* Date fields: keep inside the form like the other inputs */
+        #apptDate, #billDueDate, #activityDate {
+            width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+            box-sizing: border-box !important; display: block; -webkit-appearance: none; appearance: none;
+        }
         /* ===== END DARK MODE ===== */
     </style>
 </head>
@@ -5269,10 +5280,10 @@
                                 Current Version
                             </p>
                             <p style="font-size: 20px; color: #38b2ac; margin: 0 0 5px 0; font-weight: 700; font-family: monospace;">
-                                2026-12-29-0146 UTC
+                                2026-12-29-0201 UTC
                             </p>
                             <p style="font-size: 13px; color: #718096; margin: 0;">
-                                December 29, 2026 at 01:46 AM
+                                December 29, 2026 at 02:01 AM
                             </p>
                         </div>
                         
@@ -5345,10 +5356,10 @@
                         <!-- Latest Version -->
                         <div style="background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%); padding: 20px; border-radius: 8px; margin-bottom: 15px; border-left: 6px solid #48bb78; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
                             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                                <h4 style="margin: 0; color: #667eea; font-size: 16px; font-weight: 700;">Version 2026-12-29-0146 UTC</h4>
+                                <h4 style="margin: 0; color: #667eea; font-size: 16px; font-weight: 700;">Version 2026-12-29-0201 UTC</h4>
                                 <span style="background: #48bb78; color: white; padding: 5px 12px; border-radius: 15px; font-size: 12px; font-weight: 700; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">✅ LATEST ✅</span>
                             </div>
-                            <p style="margin: 0 0 10px 0; font-size: 14px; color: #48bb78; font-weight: 600;">December 29, 2026 at 01:46 AM (CURRENT VERSION)</p>
+                            <p style="margin: 0 0 10px 0; font-size: 14px; color: #48bb78; font-weight: 600;">December 29, 2026 at 02:01 AM (CURRENT VERSION)</p>
                             <div style="line-height: 1.8;">
                                 <p style="margin: 10px 0 5px 0; font-weight: 600; font-size: 14px; color: #667eea;">🚨 EMERGENCY: Login Functionality Restored</p>
                                 <ul style="margin: 5px 0; padding-left: 20px; font-size: 14px;">
@@ -5363,8 +5374,8 @@
 
                         <!-- Previous Updates -->
                         <div style="background: #f7fafc; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #cbd5e0;">
-                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-29-0146 UTC</h4>
-                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 29, 2026 at 01:46 AM</p>
+                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-29-0201 UTC</h4>
+                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 29, 2026 at 02:01 AM</p>
                             <div style="line-height: 1.6; font-size: 13px;">
                                 <p style="margin: 5px 0; font-weight: 600;">🔧 About This App Regression + Release Notes Fix</p>
                                 <ul style="margin: 5px 0; padding-left: 20px;">
@@ -5375,8 +5386,8 @@
                             </div>
                         </div>
                         <div style="background: #f7fafc; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #cbd5e0;">
-                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-29-0146 UTC</h4>
-                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 29, 2026 at 01:46 AM</p>
+                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-29-0201 UTC</h4>
+                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 29, 2026 at 02:01 AM</p>
                             <div style="line-height: 1.6; font-size: 13px;">
                                 <p style="margin: 5px 0; font-weight: 600;">🔧 Bugfix: Initial About This App Content Bleeding</p>
                                 <ul style="margin: 5px 0; padding-left: 20px;">
@@ -5387,8 +5398,8 @@
                             </div>
                         </div>
                         <div style="background: #f7fafc; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #cbd5e0;">
-                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-29-0146 UTC</h4>
-                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 29, 2026 at 01:46 AM</p>
+                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-29-0201 UTC</h4>
+                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 29, 2026 at 02:01 AM</p>
                             <div style="line-height: 1.6; font-size: 13px;">
                                 <p style="margin: 5px 0; font-weight: 600;">✨ Feature: Logout Confirmation</p>
                                 <ul style="margin: 5px 0; padding-left: 20px;">
@@ -5400,8 +5411,8 @@
                         </div>
 
                         <div style="background: #f7fafc; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #cbd5e0;">
-                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-29-0146 UTC</h4>
-                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 29, 2026 at 01:46 AM</p>
+                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-29-0201 UTC</h4>
+                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 29, 2026 at 02:01 AM</p>
                             <div style="line-height: 1.6; font-size: 13px;">
                                 <p style="margin: 5px 0; font-weight: 600;">🐛 Bugfix: Enable Notifications Button + Enhanced Debugging</p>
                                 <ul style="margin: 5px 0; padding-left: 20px;">
@@ -5413,8 +5424,8 @@
                         </div>
 
                         <div style="background: #f7fafc; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #cbd5e0;">
-                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-29-0146 UTC</h4>
-                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 29, 2026 at 01:46 AM</p>
+                            <h4 style="margin: 0 0 5px 0; color: #2d3748;">Version 2026-12-29-0201 UTC</h4>
+                            <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096;">December 29, 2026 at 02:01 AM</p>
                             <div style="line-height: 1.6; font-size: 13px;">
                                 <p style="margin: 5px 0; font-weight: 600;">🐛 Bugfix: Logout Content Bleeding + Orphaned Release Notes</p>
                                 <ul style="margin: 5px 0; padding-left: 20px;">
@@ -5579,8 +5590,8 @@
         // VERSION CHECK - Log current version on page load
         console.log('🏷️ ═══════════════════════════════════════════════');
         console.log('🏷️ SENIOR CARE COMPANION VERSION CHECK');
-        console.log('🏷️ CURRENT VERSION: 2026-12-29-0146 UTC');
-        console.log('🏷️ BUILD: December 29, 2026 at 01:46 AM');  
+        console.log('🏷️ CURRENT VERSION: 2026-12-29-0201 UTC');
+        console.log('🏷️ BUILD: December 29, 2026 at 02:01 AM');  
         console.log('🏷️ STATUS: Latest version loaded successfully - LOGIN RESTORED');
         console.log('🏷️ ═══════════════════════════════════════════════');
         
