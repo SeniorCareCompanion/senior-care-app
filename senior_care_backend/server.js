@@ -1267,7 +1267,7 @@ app.delete('/api/medications/:medicationId', async (req, res) => {
 // Log one dose as taken (also notifies approved family members)
 app.post('/api/medications/mark-taken', async (req, res) => {
   try {
-    const { user_id, medication_id, medication_name, dose_date, dose_time } = req.body;
+    const { user_id, medication_id, medication_name, dose_date, dose_time, notify_family } = req.body;
 
     if (!user_id || !medication_id || !dose_date || !dose_time) {
       return res.status(400).json({ success: false, error: 'user_id, medication_id, dose_date and dose_time are required' });
@@ -1314,7 +1314,10 @@ app.post('/api/medications/mark-taken', async (req, res) => {
     }
 
     // Notify approved family members
-    await sendMedicationNotification(user_id, medication_name, 'taken');
+    // Only one family email per tap, even when several doses are marked at once
+    if (notify_family !== false) {
+      await sendMedicationNotification(user_id, medication_name, 'taken');
+    }
 
     res.json({
       success: true,
